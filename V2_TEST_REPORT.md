@@ -1,33 +1,27 @@
-# MW3rust v2.0.0 — Test Report
+# MW3rust v2.0.0 — Fresh Project Test Report
 
-## Separate Build & Verification Status
-| Stage | Status | Details |
+## Fresh project setup
+
+| Check | Status | Result |
 | --- | --- | --- |
-| Host compilation (`cargo check --all-targets`) | PASS | Zero errors, zero warnings |
-| Host unit tests (`cargo test --lib`) | PASS | `10 passed; 0 failed; 0 ignored` (0.59s) |
-| Headless smoke runner (`cargo run --bin mw3rust-sim`) | PASS | Simulated 2.0s of `OPERATION BROKEN IRON` Zone 1 |
-| Android ARM64 release build (`cargo build --release --lib`) | PASS | `libmw3rust.so` = `626,512` bytes, `LOAD align=0x4000` (LTO, `opt-level = "z"`, stripped) |
-| APK packaging (`aapt2` + `zipalign.py`) | PASS | `dist/MW3rust-v2.0.0.apk`, 16 KB `.so` alignment verified (`offset=65536 align=16384`) |
-| APK signing (`apksigner`) | PASS | Verified APK Signature Scheme v2 & v3 (RSA 2048) |
-| APK badging | PASS | `com.uknwme5.mw3rust`, `versionCode='2'`, `versionName='2.0.0'`, `targetSdkVersion='35'`, `native-code: 'arm64-v8a'` |
-| Formatting check (`cargo fmt --check`) | NOTE | Minor style line-wrapping diffs reported; no compilation issues |
-| Physical device installation & testing (vivo T2x 5G) | NOT RUN | Automated CLI environment cannot run UI/ADB tests without explicit device testing request |
+| Fresh repository | PASS | `MW3rust-v2-Fresh` created and pushed to GitHub |
+| Original repository | PASS | `MW3rust` and `LUDOrust` were not modified |
+| Old generated APK artifacts | PASS | Removed from the fresh repository's initial source state |
+| Baseline host unit tests | PASS | `10 passed; 0 failed` |
+| Android physical launch test | BLOCKED | Requires direct on-device install and visual verification |
+| Black-screen test | BLOCKED | Requires a signed APK plus a physical device session |
 
-## Automated Unit Test Results (`cargo test --lib`)
-1. `tests::breach_changes_actual_map_collision_state` — ok
-2. `tests::bullet_gravity_concrete_stop_wood_penetration_and_falloff` — ok
-3. `tests::combat_arsenal_regen_delay_and_uav_killstreak` — ok
-4. `tests::frame_pacing_textures_geometry_and_audio_mixer` — ok
-5. `tests::hud_layout_persistence_and_reset` — ok
-6. `tests::mission_full_four_zone_progression_and_invalid_transitions` — ok
-7. `tests::multitouch_fire_plus_drag_aim_same_finger` — ok
-8. `tests::multitouch_four_simultaneous_fingers_and_release_order` — ok
-9. `tests::save_checkpoint_and_corrupt_recovery` — ok
-10. `tests::settings_persistence_migration_and_sanitization` — ok
+## Automated unit test results
 
-## Artifact Verification
-- **File**: `dist/MW3rust-v2.0.0.apk`
-- **Size**: `717,334` bytes (`0.68 MB`)
-- **SHA-256**: `d4567d0c8a28cc7d6af909f7274d2d11ff692d528a01999c89289579b8ef774b`
-- **Signer**: `CN=MW3rust, OU=@dumxib, O=uknwme5, C=US`
-- **Signer SHA-256**: `1f20e756b81637ab7ec1545af3d2ecfd741be87a74a9c7c8d2e2de5faa2ffe3a`
+- `cargo test --lib`: 10 passed, 0 failed
+- Covered: pointer-ID multi-touch, same-finger fire/aim, HUD persistence, settings migration, save recovery, mission progression, combat, pacing, textures, and audio mixer behavior.
+
+## Release gate
+
+No APK can be called the fixed v2.0.0 release until:
+
+1. The app opens with a visible menu.
+2. Starting the campaign displays a visible 3D world rather than a solid/black screen.
+3. Pause/resume, surface recreation, and app restore remain visible.
+4. Movement and independent touch pointers remain functional.
+5. The signed APK is verified, installed, and tested on vivo T2x 5G.
