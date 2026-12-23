@@ -450,6 +450,41 @@ impl EglState {
             let _ = (self.egl.eglSwapBuffers)(self.display, self.surface);
         }
     }
+
+    /// Clear and present immediately after EGL creation. This guarantees that
+    /// a context/surface exists and is visible even if the full shader renderer
+    /// takes time to initialize or fails on a particular GLES driver.
+    fn present_boot_frame(&self) {
+        unsafe {
+            let lib = dlopen(CString::new("libGLESv2.so").unwrap().as_ptr(), RTLD_LAZY);
+            if lib.is_null() {
+                self.swap();
+                return;
+            }
+
+            macro_rules! boot_sym {
+                ($name:literal) => {{
+                    let c = CString::new($name).unwrap();
+                    dlsym(lib, c.as_ptr())
+                }};
+            }
+
+            type GlClearColor = unsafe extern "C" fn(f32, f32, f32, f32);
+            type GlClear = unsafe extern "C" fn(u32);
+            type GlViewport = unsafe extern "C" fn(i32, i32, i32, i32);
+
+            let clear_color = boot_sym!("glClearColor") as *const GlClearColor;
+            let clear = boot_sym!("glClear") as *const GlClear;
+            let viewport = boot_sym!("glViewport") as *const GlViewport;
+
+            if !clear_color.is_null() && !clear.is_null() && !viewport.is_null() {
+                (*viewport)(0, 0, self.width, self.height);
+                (*clear_color)(0.10, 0.14, 0.18, 1.0);
+                (*clear)(0x0000_4000);
+            }
+            self.swap();
+        }
+    }
 }
 
 impl Drop for EglState {
@@ -580,6 +615,7 @@ fn run_game_loop(bridge: Arc<Bridge>) {
                                 applied_res_scale = scale;
                                 if let Some(ref e) = egl {
                                     retry_egl_at = None;
+                                    e.present_boot_frame();
                                     game.gl_version_label = if e.is_gles3 { "GLES 3.0" } else { "GLES 2.0" };
                                     renderer = Renderer::new(&game.map, game.settings.graphics.params().use_mipmaps);
                                     if renderer.is_none() {
@@ -670,6 +706,7 @@ fn run_game_loop(bridge: Arc<Bridge>) {
                             let scale = game.settings.graphics.params().resolution_scale;
                             egl = EglState::create(win, scale);
                             if let Some(ref e) = egl {
+                                e.present_boot_frame();
                                 game.gl_version_label = if e.is_gles3 { "GLES 3.0" } else { "GLES 2.0" };
                                 renderer = Renderer::new(&game.map, game.settings.graphics.params().use_mipmaps);
                                 e.set_swap_interval(game.settings.fps_limit.swap_interval());

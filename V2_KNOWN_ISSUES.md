@@ -2,7 +2,7 @@
 
 ## Release blockers
 
-1. **Android black-screen regression**: Prior builds 2.0.0 through 2.0.3 are not trusted. A build is not releasable until a physical-device launch test confirms a visible menu and a visible 3D frame, followed by pause/resume and rotation/lifecycle checks.
+1. **Android black-screen regression**: The source now has an immediate visible EGL boot frame, but prior builds 2.0.0 through 2.0.3 remain untrusted. This APK is not releasable until a physical-device launch test confirms a visible menu and a visible 3D frame, followed by pause/resume and rotation/lifecycle checks.
 2. **No device UI automation in this session**: Automated host tests cannot prove on-device EGL or touch behavior. The target is vivo T2x 5G, API/Android version to be recorded on the first physical test.
 
 ## Development constraints
